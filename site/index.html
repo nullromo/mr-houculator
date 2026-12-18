@@ -52,6 +52,7 @@
     gap: 14px;
   }
   header {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -78,6 +79,39 @@
     transition: transform 0.15s ease;
   }
   .card-btn:hover { transform: translateY(-2px) rotate(-3deg); }
+  .help-btn {
+    flex: 0 0 auto;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 1.5px solid currentColor;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.6);
+    color: var(--muted);
+    font-family: var(--display);
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .help-btn:hover, .help-btn[aria-expanded="true"] { background: #ffffff; color: var(--ink); }
+  .help-tip {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 50%;
+    z-index: 10;
+    width: min(340px, 100%);
+    transform: translateX(-50%);
+    margin: 0;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: #ffffff;
+    box-shadow: 0 8px 28px rgba(17, 24, 39, 0.22), 0 0 0 1px rgba(17, 24, 39, 0.08);
+    font-size: 14px;
+    line-height: 1.45;
+  }
   .card-btn img { display: block; width: 100%; height: 100%; border-radius: 4px; object-fit: cover; }
 
   .panel {
@@ -205,7 +239,7 @@
   }
   h2 svg { flex: 0 0 auto; color: var(--muted); }
   h2 span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .readout {
+  .legend {
     flex: 0 0 auto;
     display: flex;
     align-items: center;
@@ -213,9 +247,7 @@
     font-size: 13px;
     white-space: nowrap;
     color: var(--muted);
-    font-variant-numeric: tabular-nums;
   }
-  .readout strong { font-weight: 600; color: var(--ink); }
   .key {
     display: inline-flex;
     align-items: center;
@@ -234,10 +266,7 @@
     position: relative;
     height: 200px;
     margin: 8px 8px 28px 42px;
-    cursor: crosshair;
-    touch-action: pan-y;
   }
-  .plot:focus-visible { outline: 2px solid var(--ink); outline-offset: 6px; border-radius: 2px; }
   .plot svg {
     position: absolute;
     inset: 0;
@@ -262,19 +291,11 @@
   }
   .tick.y { left: -44px; width: 36px; text-align: right; transform: translateY(-50%); }
   .tick.x { top: calc(100% + 8px); transform: translateX(-50%); }
-  .guide {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 0;
-    border-left: 1px solid rgba(17, 24, 39, 0.35);
-    pointer-events: none;
-  }
 
   footer {
     padding: 4px 16px 20px;
     text-align: center;
-    font-size: 11px;
+    font-size: 9px;
     color: var(--muted);
   }
 
@@ -321,8 +342,9 @@
   /* Compact layout: phones and short windows fill exactly one screen. */
   @media (max-width: 560px), (max-height: 500px) {
     body {
-      height: 100vh;
-      height: 100dvh;
+      min-height: 0;
+      height: calc(100vh - 16px);
+      height: calc(100svh - 16px);
       display: flex;
       flex-direction: column;
     }
@@ -330,16 +352,18 @@
       flex: 1 1 auto;
       min-height: 0;
       width: 100%;
-      padding: 10px 12px 6px;
-      gap: 8px;
+      padding: 6px 12px 4px;
+      gap: 6px;
     }
     .bg { width: 140px; }
     header { justify-content: flex-start; gap: 10px; }
     .card-btn { width: 28px; height: 39px; border-radius: 3px; }
     .card-btn img { border-radius: 3px; }
     h1 { font-size: 24px; }
+    .help-btn { width: 24px; height: 24px; font-size: 14px; }
+    .help-tip { font-size: 13px; }
     .options { gap: 8px; }
-    .option { padding: 8px; gap: 6px; }
+    .option { padding: 6px 8px 8px; gap: 5px; }
     .option label { font-size: 17px; line-height: 1.1; }
     .stepper { gap: 4px; }
     .stepper button { flex-basis: 40px; width: 40px; height: 40px; }
@@ -348,19 +372,19 @@
     .stat { flex: 0 0 auto; padding: 5px 8px; gap: 8px; }
     .stat svg { width: 18px; height: 18px; }
     .stat .num { font-size: 21px; }
-    .charts { flex: 1 1 auto; min-height: 0; flex-direction: column; flex-wrap: nowrap; gap: 8px; }
-    .chart { flex: 1 1 0; min-height: 0; padding: 8px 10px 4px; gap: 4px; }
+    .charts { flex: 1 1 auto; min-height: 0; flex-direction: column; flex-wrap: nowrap; gap: 6px; }
+    .chart { flex: 1 1 0; min-height: 0; padding: 6px 10px 2px; gap: 2px; }
     .chart-head { gap: 8px; }
     h2 { font-size: 15px; gap: 6px; }
     h2 svg { width: 17px; height: 17px; }
-    .readout { font-size: 11px; gap: 8px; min-height: 18px; }
+    .legend { font-size: 11px; gap: 10px; }
     .key { gap: 4px; }
     .key::before { width: 10px; }
-    .plot { flex: 1 1 0; height: auto; min-height: 40px; margin: 6px 6px 20px 34px; }
+    .plot { flex: 1 1 0; height: auto; min-height: 40px; margin: 6px 6px 18px 34px; }
     .tick { font-size: 10px; }
     .tick.y { left: -38px; width: 32px; }
-    .tick.x { top: calc(100% + 4px); }
-    footer { padding: 0 12px 6px; font-size: 10px; }
+    .tick.x { top: calc(100% + 3px); }
+    footer { padding: 0 12px 2px; font-size: 8px; }
   }
   /* Phones held sideways: controls on the left, charts stacked on the right. */
   @media (max-height: 500px) and (min-width: 561px) {
@@ -376,7 +400,6 @@
     header { grid-column: 1; grid-row: 1; }
     .options { grid-column: 1; grid-row: 2; align-self: start; }
     .charts { grid-column: 2; grid-row: 1 / 3; }
-    footer { padding-bottom: 4px; }
   }
   @media (prefers-reduced-motion: reduce) {
     .card-btn, .stat { transition: none; }
@@ -398,6 +421,8 @@
   <header>
     <button type="button" class="card-btn" id="show-card" aria-label="Show the Mr. House card"><img src="card.png" alt=""></button>
     <h1>Mr. Hou-culator</h1>
+    <button type="button" class="help-btn" id="help-btn" aria-expanded="false" aria-controls="help-tip" aria-label="What is this?">?</button>
+    <p class="help-tip" id="help-tip" hidden>Should you roll d6s or d20s for Mr. House, President and CEO? Every 4+ makes a Robot, and every 6+ also makes a Treasure. The tiles show the average you'd get (the better one glows), and the charts show the odds of each total.</p>
   </header>
 
   <div class="options">
@@ -432,16 +457,16 @@
     <section class="panel chart" data-kind="robot">
       <div class="chart-head">
         <h2><svg width="20" height="20" aria-hidden="true"><use href="#icon-robot"/></svg><span>Robots</span></h2>
-        <div class="readout" aria-live="polite"><span class="label"></span><span class="key d6">d6 <strong class="va"></strong></span><span class="key d20">d20 <strong class="vb"></strong></span></div>
+        <div class="legend"><span class="key d6">d6</span><span class="key d20">d20</span></div>
       </div>
-      <div class="plot" tabindex="0" aria-label="Robots chart. Use the arrow keys to read the odds of each count."></div>
+      <div class="plot" role="img" aria-label="Chance of each number of robots for d6 and d20"></div>
     </section>
     <section class="panel chart" data-kind="treasure">
       <div class="chart-head">
         <h2><svg width="20" height="20" aria-hidden="true"><use href="#icon-treasure"/></svg><span>Treasures</span></h2>
-        <div class="readout" aria-live="polite"><span class="label"></span><span class="key d6">d6 <strong class="va"></strong></span><span class="key d20">d20 <strong class="vb"></strong></span></div>
+        <div class="legend"><span class="key d6">d6</span><span class="key d20">d20</span></div>
       </div>
-      <div class="plot" tabindex="0" aria-label="Treasures chart. Use the arrow keys to read the odds of each count."></div>
+      <div class="plot" role="img" aria-label="Chance of each number of treasures for d6 and d20"></div>
     </section>
   </div>
 </main>
@@ -461,9 +486,7 @@
     d20: { robot: 17 / 20, treasure: 15 / 20 },
   };
   const COLORS = { d6: '#257de0', d20: '#f47230' };
-  const UNITS = { robot: 'robots', treasure: 'treasures' };
   const counts = { d6: 5, d20: 2 };
-  const hover = { robot: null, treasure: null };
 
   function binomial(n, p) {
     let dist = [1];
@@ -478,26 +501,6 @@
     return dist;
   }
 
-  // Smallest span holding at least 80% of outcomes, trimming up to 10% from each tail.
-  function range80(pmf) {
-    let cumulative = 0;
-    let lo = null;
-    let hi = pmf.length - 1;
-    for (let k = 0; k < pmf.length; k++) {
-      cumulative += pmf[k];
-      if (lo === null && cumulative >= 0.1 - 1e-9) lo = k;
-      if (cumulative >= 0.9 - 1e-9) { hi = k; break; }
-    }
-    return lo === hi ? String(lo) : `${lo}–${hi}`;
-  }
-
-  function pct(p) {
-    if (!p) return '0%';
-    if (p < 0.005) return '<1%';
-    if (p > 0.995 && p < 1) return '>99%';
-    return `${Math.round(p * 100)}%`;
-  }
-
   function niceStep(max, intervals) {
     return [0.02, 0.05, 0.1, 0.2, 0.25, 0.5].find((s) => max / s <= intervals) || 0.5;
   }
@@ -510,7 +513,7 @@
       for (const kind of ['robot', 'treasure']) {
         const p = DICE[die][kind];
         const pmf = binomial(n, p);
-        out[die][kind] = { pmf, ev: n * p, range: n ? range80(pmf) : '—' };
+        out[die][kind] = { pmf, ev: n * p };
       }
     }
     out.domain = Math.max(counts.d6, counts.d20, 1);
@@ -553,8 +556,6 @@
     for (let k = 0; k <= domain; k += xStep) {
       html += `<div class="tick x" style="left:${(X(k) / 10).toFixed(2)}%">${k}</div>`;
     }
-    const h = hover[kind];
-    if (h !== null) html += `<div class="guide" style="left:${(X(h) / 10).toFixed(2)}%"></div>`;
 
     let svg = '<svg viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">';
     for (const die of series) {
@@ -572,19 +573,6 @@
     }
     svg += '</svg>';
     plot.innerHTML = html + svg;
-
-    const label = section.querySelector('.readout .label');
-    const va = section.querySelector('.readout .va');
-    const vb = section.querySelector('.readout .vb');
-    if (h === null) {
-      label.textContent = 'Usually';
-      va.textContent = data.d6[kind].range;
-      vb.textContent = data.d20[kind].range;
-    } else {
-      label.textContent = `${h} ${UNITS[kind]}`;
-      va.textContent = data.d6.n ? pct(data.d6[kind].pmf[h] || 0) : '—';
-      vb.textContent = data.d20.n ? pct(data.d20[kind].pmf[h] || 0) : '—';
-    }
   }
 
   let data = compute();
@@ -598,8 +586,6 @@
   function setCount(die, value, fromInput) {
     const n = Math.max(0, Math.min(MAX, value));
     counts[die] = n;
-    hover.robot = null;
-    hover.treasure = null;
     const input = document.getElementById(`count-${die}`);
     if (!fromInput || input.value !== '') input.value = String(n);
     renderAll();
@@ -624,37 +610,22 @@
     });
   }
 
-  for (const kind of ['robot', 'treasure']) {
-    const plot = document.querySelector(`.chart[data-kind="${kind}"] .plot`);
-    const pick = (clientX) => {
-      const rect = plot.getBoundingClientRect();
-      const k = Math.round(((clientX - rect.left) / rect.width) * data.domain);
-      const clamped = Math.max(0, Math.min(data.domain, k));
-      if (hover[kind] !== clamped) {
-        hover[kind] = clamped;
-        renderChart(data, kind);
-      }
-    };
-    plot.addEventListener('pointermove', (e) => pick(e.clientX));
-    plot.addEventListener('pointerdown', (e) => pick(e.clientX));
-    plot.addEventListener('pointerleave', (e) => {
-      if (e.pointerType === 'mouse') { hover[kind] = null; renderChart(data, kind); }
-    });
-    plot.addEventListener('blur', () => { hover[kind] = null; renderChart(data, kind); });
-    plot.addEventListener('keydown', (e) => {
-      const delta = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-      if (!delta) return;
-      e.preventDefault();
-      const current = hover[kind] === null ? (delta > 0 ? -1 : data.domain + 1) : hover[kind];
-      hover[kind] = Math.max(0, Math.min(data.domain, current + delta));
-      renderChart(data, kind);
-    });
-  }
-
   const resizeObserver = new ResizeObserver((entries) => {
     for (const entry of entries) renderChart(data, entry.target.closest('.chart').dataset.kind);
   });
   document.querySelectorAll('.plot').forEach((plot) => resizeObserver.observe(plot));
+
+  const helpButton = document.getElementById('help-btn');
+  const helpTip = document.getElementById('help-tip');
+  const setHelp = (open) => {
+    helpTip.hidden = !open;
+    helpButton.setAttribute('aria-expanded', String(open));
+  };
+  helpButton.addEventListener('click', () => setHelp(helpTip.hidden));
+  document.addEventListener('pointerdown', (e) => {
+    if (!helpTip.hidden && !helpTip.contains(e.target) && e.target !== helpButton) setHelp(false);
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setHelp(false); });
 
   const dialog = document.getElementById('card-dialog');
   document.getElementById('show-card').addEventListener('click', () => dialog.showModal());

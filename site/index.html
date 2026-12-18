@@ -1,0 +1,667 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mr. Hou-culator</title>
+<meta name="description" content="Compare rolling d6s or d20s for Mr. House, President and CEO: expected robots and treasures, plus the odds of every outcome.">
+<link rel="icon" href="card.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --d6: #257de0;
+    --d6-rgb: 37, 125, 224;
+    --d20: #f47230;
+    --d20-rgb: 244, 114, 48;
+    --ink: #16191d;
+    --muted: #4a525c;
+    --panel: rgba(255, 255, 255, 0.5);
+    --hairline: rgba(17, 24, 39, 0.10);
+    --display: 'Space Grotesk', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { background: #eef0f3; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Inter, system-ui, sans-serif;
+    color: var(--ink);
+  }
+  .bg {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: clamp(150px, 30vw, 400px);
+    aspect-ratio: 240 / 224;
+    z-index: -1;
+    background: url(house-face.jpg) center / cover no-repeat;
+    opacity: 0.55;
+    filter: saturate(0.7);
+    -webkit-mask-image: radial-gradient(farthest-side at 100% 0%, #000 45%, transparent 100%);
+    mask-image: radial-gradient(farthest-side at 100% 0%, #000 45%, transparent 100%);
+    pointer-events: none;
+  }
+  main {
+    max-width: 1072px;
+    margin: 0 auto;
+    padding: 24px 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+  }
+  h1 {
+    margin: 0;
+    font-family: var(--display);
+    font-size: 34px;
+    line-height: 1.1;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .card-btn {
+    flex: 0 0 auto;
+    width: 44px;
+    height: 61px;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    cursor: zoom-in;
+    box-shadow: 0 3px 10px rgba(17, 24, 39, 0.35);
+    transition: transform 0.15s ease;
+  }
+  .card-btn:hover { transform: translateY(-2px) rotate(-3deg); }
+  .card-btn img { display: block; width: 100%; height: 100%; border-radius: 4px; object-fit: cover; }
+
+  .panel {
+    min-width: 0;
+    background: var(--panel);
+    border: 1px solid var(--hairline);
+    border-radius: 14px;
+  }
+  .options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .option {
+    padding: 12px 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .option.d6 { border-top: 4px solid var(--d6); }
+  .option.d20 { border-top: 4px solid var(--d20); }
+  .option label {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 22px;
+    text-align: center;
+  }
+  .stepper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .stepper button {
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border-radius: 10px;
+    border: 1px solid rgba(17, 24, 39, 0.14);
+    background: rgba(255, 255, 255, 0.75);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .stepper button:hover { background: #ffffff; }
+  .stepper input {
+    flex: 0 1 96px;
+    min-width: 0;
+    width: 96px;
+    height: 52px;
+    font-family: var(--display);
+    font-size: 34px;
+    font-weight: 600;
+    text-align: center;
+    background: transparent;
+    border: 0;
+    border-bottom: 2px solid rgba(17, 24, 39, 0.2);
+    color: var(--ink);
+  }
+  .d6 .stepper input { outline-color: var(--d6); }
+  .d20 .stepper input { outline-color: var(--d20); }
+  .stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .stat {
+    flex: 1 1 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    box-shadow: inset 0 0 0 1px rgba(17, 24, 39, 0.08);
+    transition: box-shadow 0.25s ease, background-color 0.25s ease;
+  }
+  .stat svg { color: var(--muted); flex: 0 0 auto; }
+  .stat .num {
+    font-family: var(--display);
+    font-size: 28px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .d6 .stat.win {
+    background: rgba(var(--d6-rgb), 0.16);
+    box-shadow: 0 0 0 2px var(--d6), 0 0 26px 2px rgba(var(--d6-rgb), 0.6);
+  }
+  .d20 .stat.win {
+    background: rgba(var(--d20-rgb), 0.16);
+    box-shadow: 0 0 0 2px var(--d20), 0 0 26px 2px rgba(var(--d20-rgb), 0.6);
+  }
+  .stat.win .num { font-weight: 700; }
+
+  .charts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .chart {
+    flex: 1 1 340px;
+    padding: 14px 16px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .chart-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  h2 {
+    min-width: 0;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--display);
+    font-size: 18px;
+    font-weight: 600;
+  }
+  h2 svg { flex: 0 0 auto; color: var(--muted); }
+  h2 span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .readout {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 13px;
+    white-space: nowrap;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .readout strong { font-weight: 600; color: var(--ink); }
+  .key {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .key::before {
+    content: '';
+    width: 12px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--key);
+  }
+  .key.d6 { --key: var(--d6); }
+  .key.d20 { --key: var(--d20); }
+  .plot {
+    position: relative;
+    height: 200px;
+    margin: 8px 8px 28px 42px;
+    cursor: crosshair;
+    touch-action: pan-y;
+  }
+  .plot:focus-visible { outline: 2px solid var(--ink); outline-offset: 6px; border-radius: 2px; }
+  .plot svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .gridline {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 0;
+    border-top: 1px solid rgba(17, 24, 39, 0.08);
+  }
+  .gridline.base { border-top-color: rgba(17, 24, 39, 0.35); }
+  .tick {
+    position: absolute;
+    font-size: 11px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .tick.y { left: -44px; width: 36px; text-align: right; transform: translateY(-50%); }
+  .tick.x { top: calc(100% + 8px); transform: translateX(-50%); }
+  .guide {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 0;
+    border-left: 1px solid rgba(17, 24, 39, 0.35);
+    pointer-events: none;
+  }
+
+  footer {
+    padding: 4px 16px 20px;
+    text-align: center;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  dialog {
+    width: min(380px, calc(100% - 32px));
+    margin: 16px auto auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    overflow: visible;
+  }
+  dialog::backdrop { background: rgba(17, 24, 39, 0.5); }
+  dialog form { display: flex; justify-content: flex-end; margin-bottom: 8px; }
+  dialog .close {
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #ffffff;
+    color: var(--ink);
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(17, 24, 39, 0.3);
+  }
+  dialog img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 4.5% / 3.2%;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  /* Compact layout: phones and short windows fill exactly one screen. */
+  @media (max-width: 560px), (max-height: 500px) {
+    body {
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+    main {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      padding: 10px 12px 6px;
+      gap: 8px;
+    }
+    .bg { width: 140px; }
+    header { justify-content: flex-start; gap: 10px; }
+    .card-btn { width: 28px; height: 39px; border-radius: 3px; }
+    .card-btn img { border-radius: 3px; }
+    h1 { font-size: 24px; }
+    .options { gap: 8px; }
+    .option { padding: 8px; gap: 6px; }
+    .option label { font-size: 17px; line-height: 1.1; }
+    .stepper { gap: 4px; }
+    .stepper button { flex-basis: 40px; width: 40px; height: 40px; }
+    .stepper input { flex-basis: 72px; width: 72px; height: 40px; font-size: 28px; }
+    .stats { flex-direction: column; flex-wrap: nowrap; gap: 6px; }
+    .stat { flex: 0 0 auto; padding: 5px 8px; gap: 8px; }
+    .stat svg { width: 18px; height: 18px; }
+    .stat .num { font-size: 21px; }
+    .charts { flex: 1 1 auto; min-height: 0; flex-direction: column; flex-wrap: nowrap; gap: 8px; }
+    .chart { flex: 1 1 0; min-height: 0; padding: 8px 10px 4px; gap: 4px; }
+    .chart-head { gap: 8px; }
+    h2 { font-size: 15px; gap: 6px; }
+    h2 svg { width: 17px; height: 17px; }
+    .readout { font-size: 11px; gap: 8px; min-height: 18px; }
+    .key { gap: 4px; }
+    .key::before { width: 10px; }
+    .plot { flex: 1 1 0; height: auto; min-height: 40px; margin: 6px 6px 20px 34px; }
+    .tick { font-size: 10px; }
+    .tick.y { left: -38px; width: 32px; }
+    .tick.x { top: calc(100% + 4px); }
+    footer { padding: 0 12px 6px; font-size: 10px; }
+  }
+  /* Phones held sideways: controls on the left, charts stacked on the right. */
+  @media (max-height: 500px) and (min-width: 561px) {
+    main {
+      max-width: none;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+      grid-template-rows: auto minmax(0, 1fr);
+      gap: 8px 12px;
+      padding: 10px 16px 4px;
+    }
+    .bg { width: 180px; }
+    header { grid-column: 1; grid-row: 1; }
+    .options { grid-column: 1; grid-row: 2; align-self: start; }
+    .charts { grid-column: 2; grid-row: 1 / 3; }
+    footer { padding-bottom: 4px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card-btn, .stat { transition: none; }
+  }
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+
+<svg width="0" height="0" style="position: absolute" aria-hidden="true">
+  <symbol id="icon-robot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="8" width="14" height="11" rx="2"/><path d="M12 8V5M9.5 12.5v1M14.5 12.5v1M9.5 16h5M3 12v3M21 12v3"/></symbol>
+  <symbol id="icon-treasure" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h16v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M4 10V8a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v2M4 13.5h16"/><rect x="10.5" y="12" width="3" height="4" rx="0.5"/></symbol>
+  <symbol id="icon-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14"/></symbol>
+  <symbol id="icon-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+</svg>
+
+<main>
+  <header>
+    <button type="button" class="card-btn" id="show-card" aria-label="Show the Mr. House card"><img src="card.png" alt=""></button>
+    <h1>Mr. Hou-culator</h1>
+  </header>
+
+  <div class="options">
+    <section class="panel option d6" data-die="d6">
+      <label for="count-d6">d6</label>
+      <div class="stepper">
+        <button type="button" data-step="-1" aria-label="One fewer d6"><svg width="18" height="18" aria-hidden="true"><use href="#icon-minus"/></svg></button>
+        <input id="count-d6" type="text" inputmode="numeric" autocomplete="off" value="5">
+        <button type="button" data-step="1" aria-label="One more d6"><svg width="18" height="18" aria-hidden="true"><use href="#icon-plus"/></svg></button>
+      </div>
+      <div class="stats">
+        <div class="stat" data-stat="robot"><svg width="22" height="22" aria-hidden="true"><use href="#icon-robot"/></svg><span class="sr-only">Expected robots</span><span class="num"></span></div>
+        <div class="stat" data-stat="treasure"><svg width="22" height="22" aria-hidden="true"><use href="#icon-treasure"/></svg><span class="sr-only">Expected treasures</span><span class="num"></span></div>
+      </div>
+    </section>
+
+    <section class="panel option d20" data-die="d20">
+      <label for="count-d20">d20</label>
+      <div class="stepper">
+        <button type="button" data-step="-1" aria-label="One fewer d20"><svg width="18" height="18" aria-hidden="true"><use href="#icon-minus"/></svg></button>
+        <input id="count-d20" type="text" inputmode="numeric" autocomplete="off" value="2">
+        <button type="button" data-step="1" aria-label="One more d20"><svg width="18" height="18" aria-hidden="true"><use href="#icon-plus"/></svg></button>
+      </div>
+      <div class="stats">
+        <div class="stat" data-stat="robot"><svg width="22" height="22" aria-hidden="true"><use href="#icon-robot"/></svg><span class="sr-only">Expected robots</span><span class="num"></span></div>
+        <div class="stat" data-stat="treasure"><svg width="22" height="22" aria-hidden="true"><use href="#icon-treasure"/></svg><span class="sr-only">Expected treasures</span><span class="num"></span></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="charts">
+    <section class="panel chart" data-kind="robot">
+      <div class="chart-head">
+        <h2><svg width="20" height="20" aria-hidden="true"><use href="#icon-robot"/></svg><span>Robots</span></h2>
+        <div class="readout" aria-live="polite"><span class="label"></span><span class="key d6">d6 <strong class="va"></strong></span><span class="key d20">d20 <strong class="vb"></strong></span></div>
+      </div>
+      <div class="plot" tabindex="0" aria-label="Robots chart. Use the arrow keys to read the odds of each count."></div>
+    </section>
+    <section class="panel chart" data-kind="treasure">
+      <div class="chart-head">
+        <h2><svg width="20" height="20" aria-hidden="true"><use href="#icon-treasure"/></svg><span>Treasures</span></h2>
+        <div class="readout" aria-live="polite"><span class="label"></span><span class="key d6">d6 <strong class="va"></strong></span><span class="key d20">d20 <strong class="vb"></strong></span></div>
+      </div>
+      <div class="plot" tabindex="0" aria-label="Treasures chart. Use the arrow keys to read the odds of each count."></div>
+    </section>
+  </div>
+</main>
+
+<footer>Unofficial fan content. Card art by Joseph Meehan. Magic: The Gathering is © Wizards of the Coast.</footer>
+
+<dialog id="card-dialog" aria-label="Mr. House, President and CEO">
+  <form method="dialog"><button class="close" aria-label="Close the card"><svg width="18" height="18" aria-hidden="true"><use href="#icon-close"/></svg></button></form>
+  <img src="card.png" alt="Mr. House, President and CEO card" width="744" height="1040">
+</dialog>
+
+<script>
+(() => {
+  const MAX = 60;
+  const DICE = {
+    d6: { robot: 3 / 6, treasure: 1 / 6 },
+    d20: { robot: 17 / 20, treasure: 15 / 20 },
+  };
+  const COLORS = { d6: '#257de0', d20: '#f47230' };
+  const UNITS = { robot: 'robots', treasure: 'treasures' };
+  const counts = { d6: 5, d20: 2 };
+  const hover = { robot: null, treasure: null };
+
+  function binomial(n, p) {
+    let dist = [1];
+    for (let i = 0; i < n; i++) {
+      const next = new Array(dist.length + 1).fill(0);
+      for (let k = 0; k < dist.length; k++) {
+        next[k] += dist[k] * (1 - p);
+        next[k + 1] += dist[k] * p;
+      }
+      dist = next;
+    }
+    return dist;
+  }
+
+  // Smallest span holding at least 80% of outcomes, trimming up to 10% from each tail.
+  function range80(pmf) {
+    let cumulative = 0;
+    let lo = null;
+    let hi = pmf.length - 1;
+    for (let k = 0; k < pmf.length; k++) {
+      cumulative += pmf[k];
+      if (lo === null && cumulative >= 0.1 - 1e-9) lo = k;
+      if (cumulative >= 0.9 - 1e-9) { hi = k; break; }
+    }
+    return lo === hi ? String(lo) : `${lo}–${hi}`;
+  }
+
+  function pct(p) {
+    if (!p) return '0%';
+    if (p < 0.005) return '<1%';
+    if (p > 0.995 && p < 1) return '>99%';
+    return `${Math.round(p * 100)}%`;
+  }
+
+  function niceStep(max, intervals) {
+    return [0.02, 0.05, 0.1, 0.2, 0.25, 0.5].find((s) => max / s <= intervals) || 0.5;
+  }
+
+  function compute() {
+    const out = {};
+    for (const die of ['d6', 'd20']) {
+      const n = counts[die];
+      out[die] = { n };
+      for (const kind of ['robot', 'treasure']) {
+        const p = DICE[die][kind];
+        const pmf = binomial(n, p);
+        out[die][kind] = { pmf, ev: n * p, range: n ? range80(pmf) : '—' };
+      }
+    }
+    out.domain = Math.max(counts.d6, counts.d20, 1);
+    return out;
+  }
+
+  function renderOptions(data) {
+    for (const die of ['d6', 'd20']) {
+      const other = die === 'd6' ? 'd20' : 'd6';
+      const section = document.querySelector(`.option[data-die="${die}"]`);
+      for (const kind of ['robot', 'treasure']) {
+        const stat = section.querySelector(`.stat[data-stat="${kind}"]`);
+        const mine = data[die][kind].ev;
+        const theirs = data[other][kind].ev;
+        stat.querySelector('.num').textContent = mine.toFixed(2);
+        stat.classList.toggle('win', mine > theirs + 1e-9);
+      }
+    }
+  }
+
+  function renderChart(data, kind) {
+    const section = document.querySelector(`.chart[data-kind="${kind}"]`);
+    const plot = section.querySelector('.plot');
+    const domain = data.domain;
+    const series = ['d6', 'd20'].filter((die) => data[die].n > 0);
+    const maxP = Math.max(0, ...series.flatMap((die) => data[die][kind].pmf));
+    const intervals = Math.max(2, Math.min(5, Math.floor(plot.clientHeight / 24)));
+    const step = niceStep(maxP, intervals);
+    const yMax = maxP > 0 ? Math.min(1, Math.ceil(maxP / step - 1e-9) * step) : 1;
+    const X = (k) => (k / domain) * 1000;
+    const Y = (p) => 1000 - (p / yMax) * 1000;
+
+    let html = '';
+    for (let v = 0; v <= yMax + 1e-9; v += step) {
+      const top = ((1 - v / yMax) * 100).toFixed(2);
+      html += `<div class="gridline${v === 0 ? ' base' : ''}" style="top:${top}%"></div>`;
+      html += `<div class="tick y" style="top:${top}%">${Math.round(v * 100)}%</div>`;
+    }
+    const xStep = domain <= 12 ? 1 : domain <= 24 ? 2 : domain <= 40 ? 5 : 10;
+    for (let k = 0; k <= domain; k += xStep) {
+      html += `<div class="tick x" style="left:${(X(k) / 10).toFixed(2)}%">${k}</div>`;
+    }
+    const h = hover[kind];
+    if (h !== null) html += `<div class="guide" style="left:${(X(h) / 10).toFixed(2)}%"></div>`;
+
+    let svg = '<svg viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">';
+    for (const die of series) {
+      const pts = data[die][kind].pmf.map((p, k) => `${X(k).toFixed(1)} ${Y(p).toFixed(1)}`);
+      const line = `M${pts.join(' L')}`;
+      const last = X(pts.length - 1).toFixed(1);
+      svg += `<path d="${line} L${last} 1000 L0 1000 Z" fill="${COLORS[die]}" fill-opacity="0.14"/>`;
+      svg += `<path d="${line}" fill="none" stroke="${COLORS[die]}" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
+    }
+    const showDots = plot.clientWidth / domain >= 9;
+    for (const die of showDots ? series : []) {
+      const dots = data[die][kind].pmf.map((p, k) => `M${X(k).toFixed(1)} ${Y(p).toFixed(1)} h0`).join(' ');
+      svg += `<path d="${dots}" fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
+      svg += `<path d="${dots}" fill="none" stroke="${COLORS[die]}" stroke-width="7" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
+    }
+    svg += '</svg>';
+    plot.innerHTML = html + svg;
+
+    const label = section.querySelector('.readout .label');
+    const va = section.querySelector('.readout .va');
+    const vb = section.querySelector('.readout .vb');
+    if (h === null) {
+      label.textContent = 'Usually';
+      va.textContent = data.d6[kind].range;
+      vb.textContent = data.d20[kind].range;
+    } else {
+      label.textContent = `${h} ${UNITS[kind]}`;
+      va.textContent = data.d6.n ? pct(data.d6[kind].pmf[h] || 0) : '—';
+      vb.textContent = data.d20.n ? pct(data.d20[kind].pmf[h] || 0) : '—';
+    }
+  }
+
+  let data = compute();
+  function renderAll() {
+    data = compute();
+    renderOptions(data);
+    renderChart(data, 'robot');
+    renderChart(data, 'treasure');
+  }
+
+  function setCount(die, value, fromInput) {
+    const n = Math.max(0, Math.min(MAX, value));
+    counts[die] = n;
+    hover.robot = null;
+    hover.treasure = null;
+    const input = document.getElementById(`count-${die}`);
+    if (!fromInput || input.value !== '') input.value = String(n);
+    renderAll();
+  }
+
+  for (const die of ['d6', 'd20']) {
+    const section = document.querySelector(`.option[data-die="${die}"]`);
+    const input = section.querySelector('input');
+    section.querySelectorAll('[data-step]').forEach((button) => {
+      button.addEventListener('click', () => setCount(die, counts[die] + Number(button.dataset.step), false));
+    });
+    input.addEventListener('focus', () => input.select());
+    input.addEventListener('input', () => {
+      const digits = input.value.replace(/\D/g, '').slice(0, 2);
+      input.value = digits;
+      setCount(die, digits === '' ? 0 : parseInt(digits, 10), true);
+    });
+    input.addEventListener('blur', () => { input.value = String(counts[die]); });
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowUp') { e.preventDefault(); setCount(die, counts[die] + 1, false); }
+      if (e.key === 'ArrowDown') { e.preventDefault(); setCount(die, counts[die] - 1, false); }
+    });
+  }
+
+  for (const kind of ['robot', 'treasure']) {
+    const plot = document.querySelector(`.chart[data-kind="${kind}"] .plot`);
+    const pick = (clientX) => {
+      const rect = plot.getBoundingClientRect();
+      const k = Math.round(((clientX - rect.left) / rect.width) * data.domain);
+      const clamped = Math.max(0, Math.min(data.domain, k));
+      if (hover[kind] !== clamped) {
+        hover[kind] = clamped;
+        renderChart(data, kind);
+      }
+    };
+    plot.addEventListener('pointermove', (e) => pick(e.clientX));
+    plot.addEventListener('pointerdown', (e) => pick(e.clientX));
+    plot.addEventListener('pointerleave', (e) => {
+      if (e.pointerType === 'mouse') { hover[kind] = null; renderChart(data, kind); }
+    });
+    plot.addEventListener('blur', () => { hover[kind] = null; renderChart(data, kind); });
+    plot.addEventListener('keydown', (e) => {
+      const delta = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (!delta) return;
+      e.preventDefault();
+      const current = hover[kind] === null ? (delta > 0 ? -1 : data.domain + 1) : hover[kind];
+      hover[kind] = Math.max(0, Math.min(data.domain, current + delta));
+      renderChart(data, kind);
+    });
+  }
+
+  const resizeObserver = new ResizeObserver((entries) => {
+    for (const entry of entries) renderChart(data, entry.target.closest('.chart').dataset.kind);
+  });
+  document.querySelectorAll('.plot').forEach((plot) => resizeObserver.observe(plot));
+
+  const dialog = document.getElementById('card-dialog');
+  document.getElementById('show-card').addEventListener('click', () => dialog.showModal());
+  dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
